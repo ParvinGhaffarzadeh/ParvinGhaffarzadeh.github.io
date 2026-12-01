@@ -32,3 +32,7 @@ My doctoral research is funded by the EPSRC National Edge AI Hub for Real Data (
 I am also a **Teaching Assistant** in Computer Science, Data Science and AI at Hull and an **Associate Fellow of Advance HE (AFHEA)**, with more than a decade of university teaching experience.
 
 **Research interests:** wearable AI and digital health · vGRF estimation and movement analysis · trustworthy and explainable ML · time-series learning · edge and on-device inference · federated and privacy-preserving learning · continual learning.
+
+**PhD supervisors:** Dr Debarati Chakraborty, Dr Koorosh Aslansefat and Prof. Yiannis Papadopoulos (University of Hull).
+
+**Collaborator:** Dr Ali Dostan (Nottingham Trent University).
