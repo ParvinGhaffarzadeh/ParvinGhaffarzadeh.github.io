@@ -147,8 +147,7 @@
     <header class="top">
       <div class="row">
         <div>
-          <b>Expert survey (preview)</b>
-          <span class="uni"><a href="/" style="color: inherit">Parvin Ghaffarzadeh</a> · University of Hull · DAIM</span>
+          <b>Expert survey</b> <span class="uni"><a href="/" style="color: inherit">Parvin Ghaffarzadeh</a> · University of Hull · DAIM</span>
         </div>
         <div class="modes" role="group" aria-label="View">
           <button id="mSurvey" aria-pressed="true">Survey</button>
@@ -739,9 +738,9 @@
           if (p.type === "welcome")
             return `<section class="sheet"><h1>Help shape a smartwatch tool for lower-limb loading</h1>
   <p>We are developing AI that estimates the force under the foot from a smartwatch. We would like your expert view on whether it could be useful in practice.</p>
-  <ul class="facts"><li>${icon("clock")}About 8 minutes, 10 short steps</li><li>${icon("anon")}Anonymous: no names are collected</li><li>${icon("skip")}Skip any question; stop at any time</li><li>${icon("lock")}This is a preview: your answers are not saved or sent</li></ul>
+  <ul class="facts"><li>${icon("clock")}About 8 minutes, 10 short steps</li><li>${icon("anon")}No names are asked for</li><li>${icon("skip")}Skip any question; stop at any time</li><li>${icon("lock")}At the end, you send your answers to the researcher by email, so she will see your email address</li></ul>
   <p class="small">Please don't enter names or patient information. Questions or interested in taking part: <a href="mailto:p.ghaffarzadeh@hull.ac.uk">p.ghaffarzadeh@hull.ac.uk</a>, University of Hull.</p>
-  ${st.all ? "" : `<button class="big" id="agree">Start the preview</button>`}</section>`;
+  ${st.all ? "" : `<button class="big" id="agree">I agree to take part</button><p class="small">Your response code: <span class="code">${st.code}</span></p>`}</section>`;
           if (p.type === "idea")
             return `<section class="sheet">${tag(i)}<h2>The idea in one minute</h2><div class="idea">
   <div>${icon("watch", 52)}<p>A smartwatch on the wrist records how the arm and body move.</p></div>
@@ -764,8 +763,11 @@
           if (p.type === "done")
             return st.all
               ? ""
-              : `<section class="sheet"><svg class="done-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 12.5l3.2 3L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <h1>Thank you for trying the preview</h1><p>Nothing you entered was saved or sent. If you would like to take part in the full survey or discuss a pilot, please email <a href="mailto:p.ghaffarzadeh@hull.ac.uk">p.ghaffarzadeh@hull.ac.uk</a>.</p><button class="big" id="again">Start again</button></section>`;
+              : `<section class="sheet"><h1>Last step: send your answers</h1><p>Your answers are not sent yet. Tap the button to open your email with the answers already filled in, then press Send.</p>
+  <a class="big" id="mail" href="${mailHref()}" style="text-align:center;text-decoration:none;color:#fff">Send my answers by email</a>
+  <p class="small">Email doesn't open? Copy your answers and send them to <b>p.ghaffarzadeh@hull.ac.uk</b>.</p>
+  <div class="res" style="margin-top:12px;padding-top:12px"><div class="btns"><button id="cpMine">Copy my answers</button><button id="again">Start again</button></div>
+  <p class="small" id="resMsg" role="status"></p><textarea id="resOut" readonly hidden></textarea></div></section>`;
           return "";
         }
         const tag = (i) => (st.all ? `<span class="tag">Step ${i} of ${NQ}</span>` : "");
@@ -794,6 +796,35 @@
             .join("\n");
         const toJSONL = () => recs.map((r) => JSON.stringify(r)).join("\n");
 
+        function answerRecord() {
+          const r = { kind: "expert_survey_v2", session: st.code, source: "web", complete: "1" };
+          for (const [k, v] of Object.entries(st.a)) {
+            if (Array.isArray(v)) {
+              if (v.length) r[k] = [...v].sort().join("; ");
+            } else if (v != null && String(v).trim()) r[k] = String(v);
+          }
+          return r;
+        }
+        function answerText() {
+          const r = answerRecord(),
+            lines = [`Expert survey response, code ${st.code}`, ""];
+          for (const p of PAGES) {
+            const qs = p.type === "q" ? p.items : p.type === "ex" ? [L(p.q, p.title)] : [];
+            for (const q of qs) {
+              let v = r[q.id];
+              if (v == null) continue;
+              if (q.kind === "scale") v = `${v} (${AGREE[+v - 1]})`;
+              lines.push(`${p.type === "ex" ? q.prompt : q.prompt}: ${v}`);
+            }
+          }
+          lines.push("", "Data line (please keep):", JSON.stringify(r));
+          return lines.join("\n");
+        }
+        const mailHref = () =>
+          "mailto:p.ghaffarzadeh@hull.ac.uk?subject=" +
+          encodeURIComponent("Expert survey response " + st.code) +
+          "&body=" +
+          encodeURIComponent(answerText());
         function record(complete) {
           const now = new Date(),
             pad = (n) => String(n).padStart(2, "0");
@@ -922,6 +953,9 @@
             case "again":
               st = { page: 0, code: newCode(), a: {}, all: false };
               render();
+              break;
+            case "cpMine":
+              copy(answerText());
               break;
             case "cpCsv":
               copy(toCSV());
