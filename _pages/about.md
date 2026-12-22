@@ -27,7 +27,7 @@ latest_posts:
 
 I am a final-year, fully funded PhD researcher at the **University of Hull**, working at the intersection of **trustworthy AI, wearable sensing, edge computing and biomechanics**. My research focuses on estimating **vertical ground reaction force (vGRF)** from consumer smartwatch inertial sensors, with an emphasis on robust evaluation, reproducible open data, model generalisation and the practical limits of deployment.
 
-My doctoral research is funded by the EPSRC National Edge AI Hub for Real Data (grant EP/Y028813/1). I am first author of papers in *Scientific Data* and *IEEE Internet Computing*, and I released an open multimodal dataset pairing Apple Watch IMU signals with force-plate measurements.
+My doctoral research is funded by the Centre of Excellence for Data Science, AI and Modelling (DAIM) and the University of Hull. I am first author of papers in *Scientific Data* and *IEEE Internet Computing*, and I released an open multimodal dataset pairing Apple Watch IMU signals with force-plate measurements.
 
 I am also a **Teaching Assistant** in Computer Science, Data Science and AI at Hull and an **Associate Fellow of Advance HE (AFHEA)**, with more than a decade of university teaching experience.
 
